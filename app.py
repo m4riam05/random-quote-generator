@@ -1,20 +1,32 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, jsonify, request
 import random
 
 app = Flask(__name__)
 
-quotes = [
-    "The best way to get started is to quit talking and begin doing.",
-    "Success is not in what you have, but who you are.",
-    "Dream big and dare to fail.",
-    "Stay positive, work hard, make it happen.",
-    "Believe you can and you're halfway there."
-]
+quotes = {
+    "motivation": [
+        {"text": "Push yourself, because no one else is going to do it for you.", "author": "Unknown"},
+        {"text": "Great things never come from comfort zones.", "author": "Anonymous"}
+    ],
+    "success": [
+        {"text": "Success is not final; failure is not fatal.", "author": "Winston Churchill"},
+        {"text": "Don’t watch the clock; do what it does. Keep going.", "author": "Sam Levenson"}
+    ],
+    "life": [
+        {"text": "Life is what happens when you're busy making other plans.", "author": "John Lennon"},
+        {"text": "In the middle of difficulty lies opportunity.", "author": "Albert Einstein"}
+    ]
+}
 
 @app.route("/")
 def home():
-    quote = random.choice(quotes)
-    return render_template("index.html", quote=quote)
+    return render_template("index.html")
+
+@app.route("/get-quote")
+def get_quote():
+    category = request.args.get("category", "motivation")
+    quote = random.choice(quotes.get(category, quotes["motivation"]))
+    return jsonify(quote)
 
 if __name__ == "__main__":
     app.run(debug=True)

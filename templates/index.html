@@ -1,38 +1,103 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Random Quote Generator</title>
+    <title>Smart Quote Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <style>
         body {
-            text-align: center;
-            margin-top: 100px;
-            font-family: Arial;
-            background-color: #f4f4f4;
-        }
-        .box {
-            background: white;
-            padding: 20px;
-            width: 400px;
-            margin: auto;
-            border-radius: 10px;
-            box-shadow: 0 0 10px gray;
-        }
-        button {
-            padding: 10px 20px;
-            background-color: blue;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
             color: white;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 20px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        #quote {
+            font-size: 18px;
+            margin: 20px 0;
+            min-height: 60px;
+            transition: opacity 0.5s ease;
+        }
+
+        #author {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 20px;
+        }
+
+        select, button {
+            padding: 10px;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        button {
+            background: white;
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #ddd;
         }
     </style>
 </head>
 <body>
-    <div class="box">
-        <h2>Random Quote Generator</h2>
-        <p>{{ quote }}</p>
-        <form method="get">
-            <button type="submit">New Quote</button>
-        </form>
+
+    <div class="card">
+        <h1>✨ Smart Quote Generator</h1>
+
+        <select id="category">
+            <option value="motivation">Motivation</option>
+            <option value="success">Success</option>
+            <option value="life">Life</option>
+        </select>
+
+        <div id="quote">Click the button to generate a quote</div>
+        <div id="author"></div>
+
+        <button onclick="fetchQuote()">New Quote</button>
     </div>
+
+    <script>
+        function fetchQuote() {
+            const category = document.getElementById("category").value;
+            const quoteDiv = document.getElementById("quote");
+            const authorDiv = document.getElementById("author");
+
+            quoteDiv.style.opacity = 0;
+
+            fetch(`/get-quote?category=${category}`)
+                .then(response => response.json())
+                .then(data => {
+                    setTimeout(() => {
+                        quoteDiv.innerText = data.text;
+                        authorDiv.innerText = "- " + data.author;
+                        quoteDiv.style.opacity = 1;
+                    }, 300);
+                });
+        }
+    </script>
+
 </body>
 </html>
